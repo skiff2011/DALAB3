@@ -1,0 +1,130 @@
+services:
+  registry:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dalab3-registry
+    command:
+      - python
+      - registry_server.py
+      - --host
+      - 0.0.0.0
+      - --port
+      - "50051"
+      - --healthcheck-interval
+      - "5"
+      - --healthcheck-timeout
+      - "2"
+      - --failure-threshold
+      - "3"
+      - --log-file
+      - /app/logs/registry_server.log
+    ports:
+      - "50051:50051"
+    volumes:
+      - registry_logs:/app/logs
+
+  node_a:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dalab3-node-a
+    depends_on:
+      - registry
+    command:
+      - python
+      - node_daemon.py
+      - --node-id
+      - node-a
+      - --listen-host
+      - 0.0.0.0
+      - --listen-port
+      - "50061"
+      - --advertised-host
+      - node_a
+      - --registry-target
+      - registry:50051
+      - --key-dir
+      - /data/node-a/keys
+      - --user-data-dir
+      - /data/node-a/users
+      - --log-file
+      - /app/logs/node_daemon_node-a.log
+    ports:
+      - "56061:50061"
+    volumes:
+      - node_a_data:/data/node-a
+      - node_a_logs:/app/logs
+
+  node_b:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dalab3-node-b
+    depends_on:
+      - registry
+    command:
+      - python
+      - node_daemon.py
+      - --node-id
+      - node-b
+      - --listen-host
+      - 0.0.0.0
+      - --listen-port
+      - "50061"
+      - --advertised-host
+      - node_b
+      - --registry-target
+      - registry:50051
+      - --key-dir
+      - /data/node-b/keys
+      - --user-data-dir
+      - /data/node-b/users
+      - --log-file
+      - /app/logs/node_daemon_node-b.log
+    ports:
+      - "56062:50061"
+    volumes:
+      - node_b_data:/data/node-b
+      - node_b_logs:/app/logs
+
+  node_c:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dalab3-node-c
+    depends_on:
+      - registry
+    command:
+      - python
+      - node_daemon.py
+      - --node-id
+      - node-c
+      - --listen-host
+      - 0.0.0.0
+      - --listen-port
+      - "50061"
+      - --advertised-host
+      - node_c
+      - --registry-target
+      - registry:50051
+      - --key-dir
+      - /data/node-c/keys
+      - --user-data-dir
+      - /data/node-c/users
+      - --log-file
+      - /app/logs/node_daemon_node-c.log
+    ports:
+      - "56063:50061"
+    volumes:
+      - node_c_data:/data/node-c
+      - node_c_logs:/app/logs
+
+volumes:
+  registry_logs:
+  node_a_data:
+  node_a_logs:
+  node_b_data:
+  node_b_logs:
+  node_c_data:
+  node_c_logs:

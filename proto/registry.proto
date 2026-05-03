@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package p2p.registry.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option py_generic_services = false;
+
+service RegistryNodeService {
+  rpc RegisterNode(RegisterNodeRequest) returns (RegisterNodeResponse);
+  rpc DeregisterNode(DeregisterNodeRequest) returns (DeregisterNodeResponse);
+}
+
+service RegistryQueryService {
+  rpc ListNodes(ListNodesRequest) returns (ListNodesResponse);
+  rpc GetNode(GetNodeRequest) returns (GetNodeResponse);
+}
+
+enum KeyAlgorithm {
+  KEY_ALGORITHM_UNSPECIFIED = 0;
+  KEY_ALGORITHM_RSA = 1;
+  KEY_ALGORITHM_ED25519 = 2;
+}
+
+enum NodeStatus {
+  NODE_STATUS_UNSPECIFIED = 0;
+  NODE_STATUS_ACTIVE = 1;
+  NODE_STATUS_DEREGISTERED = 2;
+}
+
+message NodeEndpoint {
+  string host = 1;
+  uint32 port = 2;
+}
+
+message NodeRecord {
+  string node_id = 1;
+  NodeEndpoint endpoint = 2;
+  string public_key_pem = 3;
+  KeyAlgorithm key_algorithm = 4;
+  NodeStatus status = 5;
+  google.protobuf.Timestamp registered_at = 6;
+  google.protobuf.Timestamp last_seen_at = 7;
+  map<string, string> metadata = 8;
+}
+
+message RegisterNodeRequest {
+  string node_id = 1;
+  NodeEndpoint endpoint = 2;
+  string public_key_pem = 3;
+  KeyAlgorithm key_algorithm = 4;
+  map<string, string> metadata = 5;
+}
+
+message RegisterNodeResponse {
+  NodeRecord node = 1;
+}
+
+message DeregisterNodeRequest {
+  string node_id = 1;
+}
+
+message DeregisterNodeResponse {
+  bool removed = 1;
+}
+
+message ListNodesRequest {
+  bool include_unreachable = 1;
+}
+
+message ListNodesResponse {
+  repeated NodeRecord nodes = 1;
+}
+
+message GetNodeRequest {
+  string node_id = 1;
+}
+
+message GetNodeResponse {
+  NodeRecord node = 1;
+}
